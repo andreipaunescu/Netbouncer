@@ -33,7 +33,8 @@ Tested on a Samsung Galaxy S10+ (Exynos, codename `beyond2lte`), running **Linea
 7. [Optional: SSH access](#optional-ssh-access)
 8. [Optional: Pi-hole DNS and ad-blocking](#optional-pi-hole-dns-and-ad-blocking)
 9. [Troubleshooting](#troubleshooting)
-10. [Credits](#credits) · [Disclaimer](#disclaimer)
+10. [Credits](#credits)
+11. [Disclaimer](#disclaimer)
 
 ---
 
