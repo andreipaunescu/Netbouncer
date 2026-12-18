@@ -193,6 +193,26 @@ env XDG_CACHE_HOME=/data/adb/tailscale \
 # 8. Once tailscale0 exists, disable its rp_filter too
 sleep 5
 echo 0 > /proc/sys/net/ipv4/conf/tailscale0/rp_filter 2>/dev/null
+
+# 9. Static ARP entry for the workstation (192.168.100.39). Android can drop or
+#    downgrade it on Wi-Fi reconnect or DHCP renewal, so this loop checks
+#    every 5 s and re-applies it whenever it is not PERMANENT. It logs the
+#    return code, the command output and the resulting state to
+#    /data/local/tmp/arp-boot.log
+(
+while true; do
+    if /system/bin/ip -4 addr show dev $UPLINK 2>/dev/null | grep -q "inet "; then
+        if ! /system/bin/ip neigh show 192.168.100.39 dev $UPLINK | grep -q PERMANENT; then
+            OUT=$(/system/bin/ip neigh replace 192.168.100.39 lladdr 74:56:3c:c3:53:39 nud permanent dev $UPLINK 2>&1)
+            RC=$?
+            NOW=$(/system/bin/ip neigh show 192.168.100.39 dev $UPLINK)
+            echo "$(date) rc=$RC out=[$OUT] now=[$NOW]" >> /data/local/tmp/arp-boot.log
+        fi
+    fi
+    sleep 5
+done
+) &
+
 ```
 
 Notes on what the script does and doesn't cover:
